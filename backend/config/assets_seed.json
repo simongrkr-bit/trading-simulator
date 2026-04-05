@@ -1,0 +1,122 @@
+[
+  {
+    "name": "iShares Core MSCI World UCITS ETF",
+    "symbol": "IWDA",
+    "isin": "IE00B4L5Y983",
+    "wkn": "A0RPWH",
+    "category": "etf_broad",
+    "currency": "EUR",
+    "alpaca_symbol": null,
+    "fallback_url": "https://www.ls-tc.de/de/etf/ishares-core-msci-world-ucits-etf-IE00B4L5Y983",
+    "fallback_selector": null,
+    "note": "Alpaca nicht verfügbar (EU UCITS) – Scraping-Fallback primär"
+  },
+  {
+    "name": "Invesco S&P 500 UCITS ETF",
+    "symbol": "SPXS",
+    "isin": "IE00B3YCGJ38",
+    "wkn": "A1CYW7",
+    "category": "etf_broad",
+    "currency": "EUR",
+    "alpaca_symbol": "IVV",
+    "fallback_url": "https://www.ls-tc.de/de/etf/invesco-sp500-ucits-etf-IE00B3YCGJ38",
+    "fallback_selector": null,
+    "note": "IVV als Alpaca-Proxy für US-Marktpreisindikation"
+  },
+  {
+    "name": "Xtrackers DAX UCITS ETF",
+    "symbol": "DBXD",
+    "isin": "LU0274211480",
+    "wkn": "DBX1DA",
+    "category": "etf_broad",
+    "currency": "EUR",
+    "alpaca_symbol": null,
+    "fallback_url": "https://www.ls-tc.de/de/etf/xtrackers-dax-ucits-etf-LU0274211480",
+    "fallback_selector": null,
+    "note": "DAX-ETF, Alpaca nicht verfügbar – Scraping-Fallback"
+  },
+  {
+    "name": "WisdomTree NASDAQ 100 3x Daily Leveraged ETP",
+    "symbol": "QQQ3",
+    "isin": "IE00BLRPRL42",
+    "wkn": "A2H9HH",
+    "category": "etf_leveraged",
+    "currency": "EUR",
+    "alpaca_symbol": "TQQQ",
+    "fallback_url": "https://www.ls-tc.de/de/etp/wisdomtree-nasdaq100-3x-daily-leveraged-IE00BLRPRL42",
+    "fallback_selector": null,
+    "note": "TQQQ als Alpaca-Proxy (3x NASDAQ Long US-Variante)"
+  },
+  {
+    "name": "WisdomTree S&P 500 3x Daily Short ETP",
+    "symbol": "3USS",
+    "isin": "IE00B8K7KM88",
+    "wkn": "A1JNFZ",
+    "category": "etf_leveraged",
+    "currency": "EUR",
+    "alpaca_symbol": "SH",
+    "fallback_url": "https://www.ls-tc.de/de/etp/wisdomtree-sp500-3x-daily-short-IE00B8K7KM88",
+    "fallback_selector": null,
+    "note": "3x Short S&P500; SH (ProShares Short S&P500) als Alpaca-Proxy – SPXS vermieden (Symbolkonflikt mit internem SPXS-Asset)"
+  },
+  {
+    "name": "iShares Physical Gold ETC",
+    "symbol": "IGLN",
+    "isin": "IE00B4ND3602",
+    "wkn": "A1KWXR",
+    "category": "etf_commodity",
+    "currency": "EUR",
+    "alpaca_symbol": "GLD",
+    "fallback_url": "https://www.ls-tc.de/de/etc/ishares-physical-gold-etc-IE00B4ND3602",
+    "fallback_selector": null,
+    "note": "GLD als Alpaca-Proxy für Gold-Preis"
+  },
+  {
+    "name": "WisdomTree WTI Crude Oil 2x Daily Leveraged ETP",
+    "symbol": "LOIL",
+    "isin": "IE00B6YX5F15",
+    "wkn": "A1N49P",
+    "category": "etf_commodity",
+    "currency": "EUR",
+    "alpaca_symbol": "UCO",
+    "fallback_url": "https://www.ls-tc.de/de/etp/wisdomtree-wti-crude-oil-2x-daily-leveraged-IE00B6YX5F15",
+    "fallback_selector": null,
+    "note": "UCO als Alpaca-Proxy (2x Crude Oil Long US)"
+  },
+  {
+    "name": "Xtrackers II EUR Overnight Rate Swap UCITS ETF",
+    "symbol": "XESX",
+    "isin": "LU0290358497",
+    "wkn": "DBX0AN",
+    "category": "money_market",
+    "currency": "EUR",
+    "alpaca_symbol": null,
+    "fallback_url": "https://www.ls-tc.de/de/etf/xtrackers-ii-eur-overnight-rate-swap-ucits-etf-LU0290358497",
+    "fallback_selector": null,
+    "note": "Geldmarkt/Cash-Equivalent, sehr stabile Kurse; nur Scraping"
+  },
+  {
+    "name": "iShares € Corp Bond UCITS ETF",
+    "symbol": "IEAC",
+    "isin": "IE00B3F81R35",
+    "wkn": "A0RGEP",
+    "category": "bond_etf",
+    "currency": "EUR",
+    "alpaca_symbol": "LQD",
+    "fallback_url": "https://www.ls-tc.de/de/etf/ishares-eur-corp-bond-ucits-etf-IE00B3F81R35",
+    "fallback_selector": null,
+    "note": "LQD als Alpaca-Proxy (USD Corp Bond als Richtgröße)"
+  },
+  {
+    "name": "Apple Inc.",
+    "symbol": "APC",
+    "isin": "US0378331005",
+    "wkn": "865985",
+    "category": "stock",
+    "currency": "EUR",
+    "alpaca_symbol": "AAPL",
+    "fallback_url": "https://www.ls-tc.de/de/aktie/apple-US0378331005",
+    "fallback_selector": null,
+    "note": "AAPL direkt über Alpaca verfügbar"
+  }
+]

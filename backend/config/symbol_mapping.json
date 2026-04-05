@@ -1,0 +1,83 @@
+{
+  "_comment": "Mapping: internes Symbol -> Provider-Symbole und Metadaten. Manuell anpassbar.",
+  "IWDA": {
+    "display_name": "iShares Core MSCI World UCITS ETF",
+    "alpaca_symbol": null,
+    "scraping_symbol": "IWDA",
+    "category": "etf_broad",
+    "currency": "EUR",
+    "isin": "IE00B4L5Y983"
+  },
+  "SPXS": {
+    "display_name": "Invesco S&P 500 UCITS ETF",
+    "alpaca_symbol": "IVV",
+    "scraping_symbol": "SPXS",
+    "category": "etf_broad",
+    "currency": "EUR",
+    "isin": "IE00B3YCGJ38"
+  },
+  "DBXD": {
+    "display_name": "Xtrackers DAX UCITS ETF",
+    "alpaca_symbol": null,
+    "scraping_symbol": "DBXD",
+    "category": "etf_broad",
+    "currency": "EUR",
+    "isin": "LU0274211480"
+  },
+  "QQQ3": {
+    "display_name": "WisdomTree NASDAQ 100 3x Daily Leveraged ETP",
+    "alpaca_symbol": "TQQQ",
+    "scraping_symbol": "QQQ3",
+    "category": "etf_leveraged",
+    "currency": "EUR",
+    "isin": "IE00BLRPRL42"
+  },
+  "3USS": {
+    "display_name": "WisdomTree S&P 500 3x Daily Short ETP",
+    "alpaca_symbol": "SH",
+    "scraping_symbol": "3USS",
+    "category": "etf_leveraged",
+    "currency": "EUR",
+    "isin": "IE00B8K7KM88"
+  },
+  "IGLN": {
+    "display_name": "iShares Physical Gold ETC",
+    "alpaca_symbol": "GLD",
+    "scraping_symbol": "IGLN",
+    "category": "etf_commodity",
+    "currency": "EUR",
+    "isin": "IE00B4ND3602"
+  },
+  "LOIL": {
+    "display_name": "WisdomTree WTI Crude Oil 2x Daily Leveraged ETP",
+    "alpaca_symbol": "UCO",
+    "scraping_symbol": "LOIL",
+    "category": "etf_commodity",
+    "currency": "EUR",
+    "isin": "IE00B6YX5F15"
+  },
+  "XESX": {
+    "display_name": "Xtrackers II EUR Overnight Rate Swap UCITS ETF",
+    "alpaca_symbol": null,
+    "scraping_symbol": "XESX",
+    "category": "money_market",
+    "currency": "EUR",
+    "isin": "LU0290358497"
+  },
+  "IEAC": {
+    "display_name": "iShares € Corp Bond UCITS ETF",
+    "alpaca_symbol": "LQD",
+    "scraping_symbol": "IEAC",
+    "category": "bond_etf",
+    "currency": "EUR",
+    "isin": "IE00B3F81R35"
+  },
+  "APC": {
+    "display_name": "Apple Inc.",
+    "alpaca_symbol": "AAPL",
+    "scraping_symbol": "APC",
+    "category": "stock",
+    "currency": "EUR",
+    "isin": "US0378331005"
+  }
+}

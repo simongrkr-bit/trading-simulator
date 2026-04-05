@@ -1,0 +1,57 @@
+[
+  {
+    "symbol": "IWDA",
+    "name": "iShares Core MSCI World UCITS ETF",
+    "isin": "IE00B4L5Y983",
+    "category": "etf_broad",
+    "last_price": null,
+    "currency": "EUR",
+    "scraped_at": null,
+    "source_url": "https://www.ls-tc.de/de/etf/ishares-core-msci-world-ucits-etf-IE00B4L5Y983",
+    "raw_data": null
+  },
+  {
+    "symbol": "DBXD",
+    "name": "Xtrackers DAX UCITS ETF",
+    "isin": "LU0274211480",
+    "category": "etf_broad",
+    "last_price": null,
+    "currency": "EUR",
+    "scraped_at": null,
+    "source_url": "https://www.ls-tc.de/de/etf/xtrackers-dax-ucits-etf-LU0274211480",
+    "raw_data": null
+  },
+  {
+    "symbol": "QQQ3",
+    "name": "WisdomTree NASDAQ 100 3x Daily Leveraged ETP",
+    "isin": "IE00BLRPRL42",
+    "category": "etf_leveraged",
+    "last_price": null,
+    "currency": "EUR",
+    "scraped_at": null,
+    "source_url": "https://www.ls-tc.de/de/etp/wisdomtree-nasdaq100-3x-daily-leveraged-IE00BLRPRL42",
+    "raw_data": null
+  },
+  {
+    "symbol": "IGLN",
+    "name": "iShares Physical Gold ETC",
+    "isin": "IE00B4ND3602",
+    "category": "etf_commodity",
+    "last_price": null,
+    "currency": "EUR",
+    "scraped_at": null,
+    "source_url": "https://www.ls-tc.de/de/etc/ishares-physical-gold-etc-IE00B4ND3602",
+    "raw_data": null
+  },
+  {
+    "symbol": "XESX",
+    "name": "Xtrackers II EUR Overnight Rate Swap UCITS ETF",
+    "isin": "LU0290358497",
+    "category": "money_market",
+    "last_price": null,
+    "currency": "EUR",
+    "scraped_at": null,
+    "source_url": "https://www.ls-tc.de/de/etf/xtrackers-ii-eur-overnight-rate-swap-ucits-etf-LU0290358497",
+    "raw_data": null
+  }
+]

@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trading Simulator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2a2d3a;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --accent: #3b82f6;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #eab308;
+      --font: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    header h1 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .badge-running  { background: #14532d; color: var(--green); }
+    .badge-stopped  { background: #1c1c1c; color: var(--muted); }
+
+    .disclaimer {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: grid;
+      gap: 16px;
+    }
+
+    /* ---- Kontrollleiste ---- */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    input[type="number"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      width: 90px;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .sep {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+
+    .btn {
+      padding: 5px 14px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-start  { background: var(--green);  color: #000; }
+    .btn-stop   { background: var(--yellow); color: #000; }
+    .btn-reset  { background: var(--red);    color: #fff; }
+    .btn-dl     { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* ---- Metriken-Reihe ---- */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .metric-value.pos { color: var(--green); }
+    .metric-value.neg { color: var(--red); }
+    .metric-value.neutral { color: var(--text); }
+
+    /* ---- Zwei-Spalten-Layout ---- */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 800px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ---- Tabellen ---- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      padding: 7px 12px;
+      text-align: left;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 7px 12px;
+      border-bottom: 1px solid #1e2130;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .td-right { text-align: right; }
+    .td-pos   { color: var(--green); }
+    .td-neg   { color: var(--red); }
+    .td-muted { color: var(--muted); }
+
+    /* ---- Empty-State ---- */
+    .empty {
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* ---- Spinner / Refresh ---- */
+    .refresh-info {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: right;
+      margin-top: -8px;
+    }
+
+    /* ---- Alpaca-Panel ---- */
+    .alpaca-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .alpaca-panel.connected {
+      border-color: #166534;
+    }
+
+    .alpaca-body {
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .alpaca-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .alpaca-field input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      width: 100%;
+    }
+
+    .alpaca-field input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .alpaca-status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 18px 12px;
+      font-size: 11px;
+    }
+
+    .alpaca-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-green  { background: var(--green); }
+    .dot-yellow { background: var(--yellow); }
+    .dot-grey   { background: var(--muted); }
+
+    .alpaca-msg { color: var(--muted); }
+    .alpaca-msg.ok  { color: var(--green); }
+    .alpaca-msg.warn { color: var(--yellow); }
+
+    /* ---- Verlaufs-Balken (mini) ---- */
+    .history-row {
+      display: flex;
+      align-items: center;
+      padding: 7px 16px;
+      border-bottom: 1px solid #1e2130;
+      gap: 12px;
+    }
+
+    .history-row:last-child { border-bottom: none; }
+
+    .history-day  { color: var(--muted); font-size: 11px; min-width: 90px; }
+    .history-cash { font-size: 12px; min-width: 100px; text-align: right; }
+    .history-pnl  { font-size: 12px; min-width: 90px; text-align: right; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>TRADING SIMULATOR</h1>
+  <span id="statusBadge" class="badge badge-stopped">STOPPED</span>
+  <span id="tradingTimeIndicator" class="badge" style="background:#1c1917;color:#78716c;">–</span>
+  <span class="disclaimer">Nur Simulator · Kein Echtgeld · Keine Finanzberatung</span>
+</header>
+
+<main>
+
+  <!-- Kontrollleiste -->
+  <div class="control-bar">
+    <div class="control-group">
+      <label>Startkapital €</label>
+      <input type="number" id="capitalInput" value="10000" min="100" step="100" />
+    </div>
+    <div class="control-group">
+      <label>Rebalance min</label>
+      <input type="number" id="intervalInput" value="30" min="1" max="120" step="1" />
+    </div>
+    <div class="control-group">
+      <label>Fenster</label>
+      <span style="color:var(--text);font-size:12px;">07:30 – 23:00 · EOD 22:55</span>
+    </div>
+    <div class="sep"></div>
+    <button class="btn btn-start" id="btnStart" onclick="startSim()">▶ Start</button>
+    <button class="btn btn-stop"  id="btnStop"  onclick="stopSim()"  disabled>■ Stop</button>
+    <button class="btn btn-reset" id="btnReset" onclick="resetSim()">↺ Reset</button>
+    <div class="sep"></div>
+    <button class="btn btn-dl" onclick="downloadBacklog('csv')">⬇ CSV</button>
+    <button class="btn btn-dl" onclick="downloadBacklog('json')">⬇ JSON</button>
+  </div>
+
+  <!-- Alpaca-Verbindung -->
+  <div class="alpaca-panel" id="alpacaPanel">
+    <div class="panel-header">
+      <span>ALPACA API</span>
+      <span id="alpacaHeaderBadge" class="badge badge-stopped" style="font-size:10px;">NICHT VERBUNDEN</span>
+    </div>
+    <div class="alpaca-body">
+      <div class="alpaca-field">
+        <label>API Key</label>
+        <input type="password" id="alpacaKey" placeholder="PKXXXXXXXXXXXXX" autocomplete="off" />
+      </div>
+      <div class="alpaca-field">
+        <label>Secret Key</label>
+        <input type="password" id="alpacaSecret" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+      </div>
+      <button class="btn btn-start" id="btnAlpacaConnect" onclick="connectAlpaca()" style="align-self:flex-end;">Verbinden</button>
+      <button class="btn" id="btnAlpacaDisconnect" onclick="disconnectAlpaca()"
+        style="align-self:flex-end; background:transparent; border:1px solid var(--border); color:var(--muted); display:none;">
+        Trennen
+      </button>
+    </div>
+    <div class="alpaca-status-row">
+      <span class="alpaca-dot dot-grey" id="alpacaDot"></span>
+      <span class="alpaca-msg" id="alpacaMsg">Kein API-Key konfiguriert &ndash; Scraping-Fallback aktiv</span>
+    </div>
+  </div>
+
+  <!-- Metriken -->
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-label">Cash</div>
+      <div class="metric-value neutral" id="metCash">–</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Portfolio-Wert</div>
+      <div class="metric-value neutral" id="metTotal">–</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Rendite</div>
+      <div class="metric-value neutral" id="metReturn">–</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Trades</div>
+      <div class="metric-value neutral" id="metTrades">–</div>
+    </div>
+  </div>
+
+  <!-- Zwei-Spalten: Positionen + letzte Trades -->
+  <div class="two-col">
+
+    <!-- Positionen -->
+    <div class="panel">
+      <div class="panel-header">
+        <span>Positionen</span>
+        <span id="posCount" class="td-muted">0</span>
+      </div>
+      <div id="positionsBody">
+        <div class="empty">Simulator nicht aktiv</div>
+      </div>
+    </div>
+
+    <!-- Letzte Trades -->
+    <div class="panel">
+      <div class="panel-header">
+        <span>Letzte Trades</span>
+        <span id="tradeCount" class="td-muted">0</span>
+      </div>
+      <div id="tradesBody">
+        <div class="empty">Keine Trades</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Handelstage -->
+  <div class="panel">
+    <div class="panel-header">
+      <span>Handelstage (EOD-Abschlüsse)</span>
+    </div>
+    <div id="historyBody">
+      <div class="empty">Keine abgeschlossenen Tage</div>
+    </div>
+  </div>
+
+  <div class="refresh-info" id="refreshInfo">–</div>
+
+</main>
+
+<script>
+  const API = '';  // Same-origin; leer = relativ
+
+  let _isRunning = false;
+
+  // ---- Formatierung ----
+  const eur = v => v == null ? '–' : `${Number(v).toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2})} €`;
+  const pct = v => v == null ? '–' : `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(2)} %`;
+  const pctClass = v => Number(v) >= 0 ? 'td-pos' : 'td-neg';
+
+  // ---- API-Calls ----
+  async function apiCall(path, method='GET', body=null) {
+    const opts = { method, headers: {'Content-Type':'application/json'} };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(API + path, opts);
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({detail: r.statusText}));
+      throw new Error(err.detail || r.statusText);
+    }
+    return r.json();
+  }
+
+  // ---- Status laden ----
+  async function loadStatus() {
+    try {
+      const s = await apiCall('/simulator/status');
+      _isRunning = s.status === 'running';
+
+      // Badge
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = s.status.toUpperCase();
+      badge.className = 'badge ' + (_isRunning ? 'badge-running' : 'badge-stopped');
+
+      // Handelszeit
+      const tt = document.getElementById('tradingTimeIndicator');
+      tt.textContent = s.is_trading_time ? 'HANDELSZEIT' : 'AUSSERBÖRSLICH';
+      tt.style.background  = s.is_trading_time ? '#052e16' : '#1c1917';
+      tt.style.color       = s.is_trading_time ? '#4ade80' : '#78716c';
+
+      // Buttons
+      document.getElementById('btnStart').disabled = _isRunning;
+      document.getElementById('btnStop').disabled  = !_isRunning;
+
+      // Metriken
+      const retVal = s.total_return_pct;
+      document.getElementById('metCash').textContent = eur(s.cash);
+      document.getElementById('metTotal').textContent = eur(s.portfolio_value);
+
+      const retEl = document.getElementById('metReturn');
+      retEl.textContent = pct(retVal);
+      retEl.className = 'metric-value ' + (retVal >= 0 ? 'pos' : 'neg');
+
+      document.getElementById('metTrades').textContent = s.trade_count;
+
+      // Positionen
+      renderPositions(s.positions);
+
+    } catch(e) {
+      console.error('Status-Fehler:', e);
+    }
+  }
+
+  function renderPositions(positions) {
+    const body = document.getElementById('positionsBody');
+    const keys = Object.keys(positions || {});
+    document.getElementById('posCount').textContent = keys.length;
+
+    if (keys.length === 0) {
+      body.innerHTML = '<div class="empty">Keine offenen Positionen</div>';
+      return;
+    }
+
+    let html = '<table><thead><tr>'
+      + '<th>Symbol</th><th>Kategorie</th>'
+      + '<th class="td-right">Kurs</th>'
+      + '<th class="td-right">Wert €</th>'
+      + '<th class="td-right">PnL €</th>'
+      + '</tr></thead><tbody>';
+
+    for (const [sym, p] of Object.entries(positions)) {
+      const pnlClass = p.unrealized_pnl >= 0 ? 'td-pos' : 'td-neg';
+      html += `<tr>
+        <td><strong>${sym}</strong></td>
+        <td class="td-muted">${p.category}</td>
+        <td class="td-right">${Number(p.last_price).toFixed(4)}</td>
+        <td class="td-right">${eur(p.market_value)}</td>
+        <td class="td-right ${pnlClass}">${p.unrealized_pnl >= 0 ? '+' : ''}${eur(p.unrealized_pnl)}</td>
+      </tr>`;
+    }
+    html += '</tbody></table>';
+    body.innerHTML = html;
+  }
+
+  // ---- Trades laden ----
+  async function loadTrades() {
+    try {
+      const trades = await apiCall('/backlog/trades?limit=20');
+      const body = document.getElementById('tradesBody');
+      document.getElementById('tradeCount').textContent = trades.length;
+
+      if (trades.length === 0) {
+        body.innerHTML = '<div class="empty">Keine Trades</div>';
+        return;
+      }
+
+      const recent = [...trades].reverse().slice(0, 15);
+      let html = '<table><thead><tr>'
+        + '<th>Zeit</th><th>Symbol</th><th>Aktion</th>'
+        + '<th class="td-right">Preis</th>'
+        + '<th class="td-right">Cash</th>'
+        + '</tr></thead><tbody>';
+
+      for (const t of recent) {
+        const ts = t.timestamp ? new Date(t.timestamp).toLocaleTimeString('de-DE', {hour:'2-digit',minute:'2-digit'}) : '–';
+        const actionClass = t.action === 'BUY' ? 'td-pos'
+          : t.action.includes('SELL') ? 'td-neg'
+          : 'td-muted';
+        html += `<tr>
+          <td class="td-muted">${ts}</td>
+          <td><strong>${t.symbol}</strong></td>
+          <td class="${actionClass}">${t.action}</td>
+          <td class="td-right">${t.price ? Number(t.price).toFixed(2) : '–'}</td>
+          <td class="td-right">${eur(t.cash_after)}</td>
+        </tr>`;
+      }
+      html += '</tbody></table>';
+      body.innerHTML = html;
+    } catch(e) {
+      console.error('Trades-Fehler:', e);
+    }
+  }
+
+  // ---- NightCash laden ----
+  async function loadHistory() {
+    try {
+      const entries = await apiCall('/backlog/night-cash');
+      const body = document.getElementById('historyBody');
+
+      if (entries.length === 0) {
+        body.innerHTML = '<div class="empty">Keine abgeschlossenen Handelstage</div>';
+        return;
+      }
+
+      const recent = [...entries].reverse().slice(0, 10);
+      let html = '';
+      for (const e of recent) {
+        const pnlClass = (e.realized_day_pnl || 0) >= 0 ? 'td-pos' : 'td-neg';
+        html += `<div class="history-row">
+          <span class="history-day">${e.trade_day}</span>
+          <span class="history-cash">${eur(e.end_of_day_cash)}</span>
+          <span class="history-pnl ${pnlClass}">${(e.realized_day_pnl||0) >= 0 ? '+' : ''}${eur(e.realized_day_pnl)}</span>
+        </div>`;
+      }
+      body.innerHTML = html;
+    } catch(e) {
+      console.error('History-Fehler:', e);
+    }
+  }
+
+  // ---- Steuerung ----
+  async function startSim() {
+    const capital = parseFloat(document.getElementById('capitalInput').value) || 10000;
+    const interval = parseInt(document.getElementById('intervalInput').value) || 30;
+    try {
+      await apiCall('/simulator/start', 'POST', {
+        initial_capital: capital,
+        rebalance_interval_minutes: interval,
+      });
+      await refresh();
+    } catch(e) { alert('Start fehlgeschlagen: ' + e.message); }
+  }
+
+  async function stopSim() {
+    try {
+      await apiCall('/simulator/stop', 'POST');
+      await refresh();
+    } catch(e) { alert('Stop fehlgeschlagen: ' + e.message); }
+  }
+
+  async function resetSim() {
+    if (!confirm('Simulator zurücksetzen? Das Backlog wird geleert.\nVorher CSV/JSON sichern!')) return;
+    try {
+      const r = await apiCall('/simulator/reset', 'POST');
+      alert(`Reset abgeschlossen. ${r.exported_trades || 0} Trades gespeichert.`);
+      await refresh();
+    } catch(e) { alert('Reset fehlgeschlagen: ' + e.message); }
+  }
+
+  function downloadBacklog(fmt) {
+    window.open(API + `/backlog/export/${fmt}`, '_blank');
+  }
+
+  // ---- Refresh-Schleife ----
+  async function refresh() {
+    await Promise.all([loadStatus(), loadTrades(), loadHistory()]);
+    document.getElementById('refreshInfo').textContent =
+      'Zuletzt aktualisiert: ' + new Date().toLocaleTimeString('de-DE');
+  }
+
+  // ---- Alpaca-Key-Verwaltung ----
+  async function loadAlpacaStatus() {
+    try {
+      const s = await apiCall('/config/alpaca/status');
+      const panel    = document.getElementById('alpacaPanel');
+      const badge    = document.getElementById('alpacaHeaderBadge');
+      const dot      = document.getElementById('alpacaDot');
+      const msg      = document.getElementById('alpacaMsg');
+      const btnConn  = document.getElementById('btnAlpacaConnect');
+      const btnDisc  = document.getElementById('btnAlpacaDisconnect');
+      const keyInput = document.getElementById('alpacaKey');
+      const secInput = document.getElementById('alpacaSecret');
+
+      if (s.configured && s.available) {
+        // Verbunden & verifiziert
+        panel.classList.add('connected');
+        badge.textContent = 'VERBUNDEN';
+        badge.className = 'badge badge-running';
+        dot.className = 'alpaca-dot dot-green';
+        const src = s.source === 'env' ? ' (aus .env)' : ' (Laufzeit)';
+        msg.textContent = `Alpaca verbunden${src} · ${s.assets_ok} OK · ${s.assets_failed} fehlgeschlagen`;
+        msg.className = 'alpaca-msg ok';
+        btnConn.style.display = 'none';
+        btnDisc.style.display = '';
+        keyInput.value = '';
+        secInput.value = '';
+
+      } else if (s.configured && !s.available) {
+        // Key gesetzt aber Fehler
+        panel.classList.remove('connected');
+        badge.textContent = 'FEHLER';
+        badge.className = 'badge';
+        badge.style.background = '#451a03';
+        badge.style.color = '#fb923c';
+        dot.className = 'alpaca-dot dot-yellow';
+        msg.textContent = s.error_message || 'Verbindungsfehler – Keys prüfen';
+        msg.className = 'alpaca-msg warn';
+        btnConn.style.display = '';
+        btnDisc.style.display = '';
+
+      } else {
+        // Nicht konfiguriert
+        panel.classList.remove('connected');
+        badge.textContent = 'NICHT VERBUNDEN';
+        badge.className = 'badge badge-stopped';
+        dot.className = 'alpaca-dot dot-grey';
+        msg.textContent = 'Kein API-Key konfiguriert – Scraping-Fallback aktiv';
+        msg.className = 'alpaca-msg';
+        btnConn.style.display = '';
+        btnDisc.style.display = 'none';
+      }
+    } catch(e) {
+      console.error('Alpaca-Status-Fehler:', e);
+    }
+  }
+
+  async function connectAlpaca() {
+    const key = document.getElementById('alpacaKey').value.trim();
+    const sec = document.getElementById('alpacaSecret').value.trim();
+    if (!key || !sec) {
+      alert('Bitte API Key und Secret Key eingeben.');
+      return;
+    }
+    const btn = document.getElementById('btnAlpacaConnect');
+    btn.disabled = true;
+    btn.textContent = 'Verbinde...';
+    try {
+      const r = await apiCall('/config/alpaca', 'POST', { api_key: key, secret_key: sec });
+      if (r.verified) {
+        document.getElementById('alpacaMsg').textContent = 'Verbindung erfolgreich verifiziert';
+      } else {
+        document.getElementById('alpacaMsg').textContent = r.message;
+      }
+      await loadAlpacaStatus();
+    } catch(e) {
+      alert('Fehler beim Verbinden: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Verbinden';
+    }
+  }
+
+  async function disconnectAlpaca() {
+    if (!confirm('Alpaca-Keys entfernen? Danach wird der Scraping-Fallback genutzt.')) return;
+    try {
+      await apiCall('/config/alpaca', 'DELETE');
+      await loadAlpacaStatus();
+    } catch(e) {
+      alert('Fehler: ' + e.message);
+    }
+  }
+
+  // Enter-Taste in Key-Feldern
+  document.getElementById('alpacaKey').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('alpacaSecret').focus();
+  });
+  document.getElementById('alpacaSecret').addEventListener('keydown', e => {
+    if (e.key === 'Enter') connectAlpaca();
+  });
+
+  // Initiales Laden
+  refresh();
+  loadAlpacaStatus();
+
+  // Auto-Refresh: alle 15 Sekunden (Status + Alpaca)
+  setInterval(() => { refresh(); loadAlpacaStatus(); }, 15_000);
+</script>
+
+</body>
+</html>
